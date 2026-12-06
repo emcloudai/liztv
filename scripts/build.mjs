@@ -182,7 +182,7 @@ const allUrls = [...new Set([...channels.values()].flatMap((c) => [...c.urls]))]
 console.log(`checking ${allUrls.length} streams in ${channels.size} channels...`);
 const status = new Map();
 let done = 0;
-await pool(allUrls, 40, async (url) => {
+await pool(allUrls, 64, async (url) => {
   status.set(url, await checkStream(url));
   if (++done % 100 === 0) console.log(`  ${done}/${allUrls.length}`);
 });
