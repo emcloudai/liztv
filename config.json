@@ -1,10 +1,98 @@
 {
-  "countries": ["MV"],
-  "keepUnverified": ["MV"],
+  "countries": [
+    "MV"
+  ],
+  "keepUnverified": [
+    "MV"
+  ],
   "dropAfterFails": 3,
   "sources": [
     "https://romaxa55.github.io/world_ip_tv/output/index.m3u",
     "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8",
     "https://iptv-org.github.io/iptv/index.m3u"
+  ],
+  "scrapers": [
+    {
+      "name": "TV Maldives",
+      "country": "MV",
+      "page": "https://psmnews.mv/stream/tvm"
+    },
+    {
+      "name": "Maldives TV",
+      "country": "MV",
+      "page": "https://psmnews.mv/stream/maldives-tv"
+    },
+    {
+      "name": "PSM News",
+      "country": "MV",
+      "page": "https://psmnews.mv/stream/psm-news"
+    },
+    {
+      "name": "YES",
+      "country": "MV",
+      "page": "https://psmnews.mv/stream/yes-tv"
+    },
+    {
+      "name": "Munnaaru",
+      "country": "MV",
+      "page": "https://psmnews.mv/stream/munnaaru"
+    }
+  ],
+  "blockHosts": [
+    "lana.psm.mv",
+    "radio.psm.mv"
+  ],
+  "aliases": {
+    "V TV": "VTV",
+    "N TV": "NTV",
+    "MM TV": "MMTV",
+    "Television Maldives": "TV Maldives",
+    "PSM NEWS": "PSM News",
+    "YES TV": "YES",
+    "Munnaaru TV": "Munnaaru",
+    "Quruan TV": "Quran TV",
+    "Quruan Tharujama": "Quran Tharujama"
+  },
+  "extras": [
+    {
+      "name": "Sounds MV",
+      "country": "MV",
+      "url": "https://sunplay-cdn.bitratelabs.com/live/sunplay/sounds-mv-f1a1de28fad66b51b4a4a88caea13d80/index.m3u8"
+    },
+    {
+      "name": "SSTV",
+      "country": "MV",
+      "url": "https://sunplay-cdn.bitratelabs.com/live/sstv-live/index.m3u8"
+    },
+    {
+      "name": "Illmuge Adu",
+      "country": "MV",
+      "url": "https://sunplay-cdn.bitratelabs.com/live/sunplay/ilmuge-adu-002b89edd39045051d8a6fee1e6afbefd977743b/index.m3u8"
+    },
+    {
+      "name": "Quran TV",
+      "country": "MV",
+      "url": "https://sunplay-cdn.bitratelabs.com/live/quran-tv/index.m3u8"
+    },
+    {
+      "name": "Quran Tharujama",
+      "country": "MV",
+      "url": "https://sunplay-cdn.bitratelabs.com/live/sunplay/sunplay-qdt-41c2b06e8ed4d89b3b3e30ebcaa2f9f6/index.m3u8"
+    },
+    {
+      "name": "Dhivehi Channel",
+      "country": "MV",
+      "url": "https://cloud.odysee.live/content/fbb96e687fd9cd38a9071d3802e16d10a579be83/live.m3u8"
+    },
+    {
+      "name": "Mendhuru TV",
+      "country": "MV",
+      "url": "https://cloud.odysee.live/content/922bf8086ea21419af43d1fef9732ab4ef5e901a/live.m3u8"
+    },
+    {
+      "name": "Channel 13",
+      "country": "MV",
+      "url": "https://sunplay-cdn.bitratelabs.com/live/local-channel-fhd/ch13-28754fda0a7f338e8fccfe7206ab9be8.m3u8"
+    }
   ]
 }

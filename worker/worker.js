@@ -58,7 +58,13 @@ async function proxy(request, env, url) {
     return new Response(upstream.body, { status: upstream.status, headers: h });
   }
   const base = upstream.url;
-  const text = await upstream.text();
+  let text = await upstream.text();
+  // Repair broken master playlists (stray #EXTINF lines, missing BANDWIDTH)
+  if (text.includes("#EXT-X-STREAM-INF")) {
+    text = text.split(/\r?\n/).filter((l) => !l.startsWith("#EXTINF")).map((l) =>
+      l.startsWith("#EXT-X-STREAM-INF") && !/BANDWIDTH=/.test(l) ? l.replace("#EXT-X-STREAM-INF:", "#EXT-X-STREAM-INF:BANDWIDTH=2500000,") : l
+    ).join("\n");
+  }
   const origin = url.origin;
   const lines = await Promise.all(text.split(/\r?\n/).map(async (line) => {
     const t = line.trim();
@@ -147,7 +153,7 @@ html,body{height:100%;background:#07090f;color:#eef1f7;font-family:system-ui,-ap
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.15/hls.min.js"></script>
 <script>
 (function(){
-  var chans=[], cur=-1, sel=0, listOpen=false, hls=null, attempt=null, osdTimer=null, entry='', entryTimer=null;
+  var skipCount=0, chans=[], cur=-1, sel=0, listOpen=false, hls=null, attempt=null, osdTimer=null, entry='', entryTimer=null;
   var v=document.getElementById('v'), statusEl=document.getElementById('status');
   var list=document.getElementById('list'), inner=document.getElementById('inner');
   var ROW=72, GRP=46;
@@ -195,8 +201,10 @@ html,body{height:100%;background:#07090f;color:#eef1f7;font-family:system-ui,-ap
     if(p&&p.catch) p.catch(function(){ v.muted=true; var q=v.play(); if(q&&q.catch) q.catch(function(){}); });
   }
 
-  function play(i){
+  function play(i, zapDir){
     if(!chans.length) return;
+    if(zapDir && ++skipCount>chans.length){ skipCount=0; zapDir=0; }
+    if(!zapDir) skipCount=0;
     i=(i+chans.length)%chans.length;
     cur=i; store('liztv_last', String(i));
     stopPlayer(); osd(); renderList();
@@ -206,13 +214,18 @@ html,body{height:100%;background:#07090f;color:#eef1f7;font-family:system-ui,-ap
     next(0);
     function next(k){
       if(attempt!==my) return;
-      if(k>=urls.length){ stopPlayer(); show(c.name+' is not available right now', 'Press Up/Down for another channel'); return; }
+      if(k>=urls.length){
+        stopPlayer();
+        if(zapDir){ show(c.name+' is not available right now', 'Skipping to the next channel...'); my.timer=setTimeout(function(){ if(attempt===my) play(cur+zapDir, zapDir); },2500); }
+        else show(c.name+' is not available right now', 'Press Up/Down for another channel');
+        return;
+      }
       if(hls){ try{hls.destroy();}catch(e){} hls=null; }
       var url=urls[k], failed=false;
       function fail(){ if(failed||attempt!==my) return; failed=true; clearTimeout(my.timer); next(k+1); }
       my.timer=setTimeout(fail, 15000);
-      v.onplaying=function(){ if(attempt===my){ clearTimeout(my.timer); hide(); } };
-      v.ontimeupdate=function(){ if(attempt===my && v.currentTime>0 && !v.paused){ clearTimeout(my.timer); hide(); } };
+      v.onplaying=function(){ if(attempt===my){ clearTimeout(my.timer); skipCount=0; hide(); } };
+      v.ontimeupdate=function(){ if(attempt===my && v.currentTime>0 && !v.paused){ clearTimeout(my.timer); skipCount=0; hide(); } };
       v.onerror=fail;
       if(useHlsJs){
         hls=new window.Hls({manifestLoadingTimeOut:10000,fragLoadingTimeOut:15000,liveSyncDurationCount:3});
@@ -268,8 +281,8 @@ html,body{height:100%;background:#07090f;color:#eef1f7;font-family:system-ui,-ap
       else if(k===8||k===27||k===461||k===10009){ closeList(); }
       else handled=false;
     } else {
-      if(k===38||k===33||k===427){ play(cur+1); }
-      else if(k===40||k===34||k===428){ play(cur-1); }
+      if(k===38||k===33||k===427){ play(cur+1, 1); }
+      else if(k===40||k===34||k===428){ play(cur-1, -1); }
       else if(k===13||k===37||k===39){ openList(); }
       else if(k===73||k===457){ osd(); }
       else handled=false;

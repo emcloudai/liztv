@@ -33,7 +33,7 @@ function parseM3U(text, hintCountry) {
     } else if (line.startsWith('#')) {
       continue;
     } else if (cur) {
-      out.push({ ...cur, url: line });
+      out.push({ ...cur, url: line.split('|')[0].trim() });
       cur = null;
     }
   }
@@ -59,13 +59,20 @@ function cleanName(n) {
     .replace(/[ⓈⓎⒼⓋⓂ]/g, '')
     .replace(/@\w+$/, '')
     .replace(new RegExp('\\((?:' + Object.values(countryNames).join('|') + ')\\)', 'gi'), '')
+    .replace(/\((?:HilayTV|Sun Play|PSM|PSM\/alt|RTV Web|SS Media)\)/gi, '')
+    .replace(/\bby SS Media\b/gi, '')
+    .replace(/\bFHD\b/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
+const displayName = (n) => { const c = cleanName(n); return aliases[c.toLowerCase()] || c; };
 const keyOf = (n) => cleanName(n).toLowerCase().replace(/\b(hd|fhd|sd|uhd)\b/g, '').replace(/[^a-z0-9]/g, '');
 
+const blockHosts = (cfg.blockHosts || []).map((h) => h.toLowerCase());
+const aliases = Object.fromEntries(Object.entries(cfg.aliases || {}).map(([k, v]) => [k.toLowerCase(), v]));
 function usable(url) {
   if (!/^https?:\/\//i.test(url)) return false;
+  try { const host = new URL(url).hostname.toLowerCase(); if (blockHosts.some((h) => host === h || host.endsWith('.' + h))) return false; } catch { return false; }
   if (/youtube\.com|youtu\.be|twitch\.tv|facebook\.com|dailymotion\.com/i.test(url)) return false;
   return true;
 }
@@ -120,17 +127,33 @@ async function pool(items, size, fn) {
 
 // 1. Collect entries from all sources (plus iptv-org's per-country lists)
 const sources = [
-  ...cfg.sources.map((url) => ({ url })),
+  ...cfg.sources.map((s) => (typeof s === 'string' ? { url: s } : { url: s.url, hint: s.country, groups: s.groups })),
   ...countries.map((c) => ({ url: `https://iptv-org.github.io/iptv/countries/${c.toLowerCase()}.m3u`, hint: c })),
 ];
 const entries = [];
 for (const s of sources) {
   try {
-    const list = parseM3U(await fetchText(s.url), s.hint);
+    let list = parseM3U(await fetchText(s.url), s.hint);
+    if (s.groups) list = list.filter((e) => s.groups.includes((e.attrs['group-title'] || '').trim()));
     entries.push(...list);
     console.log(`source ok: ${s.url} (${list.length})`);
   } catch (e) {
     console.log(`source failed: ${s.url} (${e.message})`);
+  }
+}
+
+// 1a. Fixed links you add by hand in config.json ("extras")
+for (const x of cfg.extras || []) entries.push({ attrs: { 'tvg-logo': x.logo || '' }, name: x.name, url: x.url, hint: x.country });
+
+// 1b. Official pages: pick up the broadcaster's current stream link automatically
+for (const sc of cfg.scrapers || []) {
+  try {
+    const html = await fetchText(sc.page);
+    const links = [...new Set(html.match(/https?:[^"'\s<>]+\.m3u8[^"'\s<>]*/g) || [])];
+    for (const url of links) entries.push({ attrs: { 'tvg-logo': sc.logo || '' }, name: sc.name, url, hint: sc.country });
+    console.log(`page ok: ${sc.page} (${links.length} links)`);
+  } catch (e) {
+    console.log(`page failed: ${sc.page} (${e.message})`);
   }
 }
 
@@ -140,7 +163,7 @@ for (const e of entries) {
   if (!usable(e.url)) continue;
   const country = countryOf(e);
   if (!country) continue;
-  const name = cleanName(e.attrs['tvg-name'] || e.name) || e.name;
+  const name = displayName(e.attrs['tvg-name'] || e.name) || e.name;
   const key = `${country}|${keyOf(name)}`;
   if (!keyOf(name)) continue;
   let ch = channels.get(key);
