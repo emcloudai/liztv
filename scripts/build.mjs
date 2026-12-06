@@ -58,6 +58,7 @@ function cleanName(n) {
     .replace(/\((?:\d{3,4}p|\d+p|SD|HD|FHD|4K)[^)]*\)/gi, '')
     .replace(/[ⓈⓎⒼⓋⓂ]/g, '')
     .replace(/@\w+$/, '')
+    .replace(new RegExp('\\((?:' + Object.values(countryNames).join('|') + ')\\)', 'gi'), '')
     .replace(/\s+/g, ' ')
     .trim();
 }

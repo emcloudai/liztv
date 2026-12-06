@@ -2,3 +2,7 @@ name = "liztv"
 main = "worker.js"
 compatibility_date = "2024-11-01"
 workers_dev = true
+keep_vars = true
+
+[vars]
+CHANNELS_URL = "https://raw.githubusercontent.com/emcloudai/liztv/main/public/channels.json"

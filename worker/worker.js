@@ -190,6 +190,11 @@ html,body{height:100%;background:#07090f;color:#eef1f7;font-family:system-ui,-ap
     return out;
   }
 
+  function start(){
+    var p=v.play();
+    if(p&&p.catch) p.catch(function(){ v.muted=true; var q=v.play(); if(q&&q.catch) q.catch(function(){}); });
+  }
+
   function play(i){
     if(!chans.length) return;
     i=(i+chans.length)%chans.length;
@@ -207,14 +212,15 @@ html,body{height:100%;background:#07090f;color:#eef1f7;font-family:system-ui,-ap
       function fail(){ if(failed||attempt!==my) return; failed=true; clearTimeout(my.timer); next(k+1); }
       my.timer=setTimeout(fail, 15000);
       v.onplaying=function(){ if(attempt===my){ clearTimeout(my.timer); hide(); } };
+      v.ontimeupdate=function(){ if(attempt===my && v.currentTime>0 && !v.paused){ clearTimeout(my.timer); hide(); } };
       v.onerror=fail;
       if(useHlsJs){
         hls=new window.Hls({manifestLoadingTimeOut:10000,fragLoadingTimeOut:15000,liveSyncDurationCount:3});
         hls.on(window.Hls.Events.ERROR,function(ev,d){ if(d&&d.fatal) fail(); });
-        hls.on(window.Hls.Events.MANIFEST_PARSED,function(){ v.play().catch(function(){}); });
+        hls.on(window.Hls.Events.MANIFEST_PARSED,function(){ start(); });
         hls.loadSource(url); hls.attachMedia(v);
       } else if(nativeHls){
-        v.src=url; v.play().catch(function(){});
+        v.src=url; start();
       } else { fail(); }
     }
   }
@@ -250,6 +256,7 @@ html,body{height:100%;background:#07090f;color:#eef1f7;font-family:system-ui,-ap
   }
 
   document.addEventListener('keydown',function(e){
+    if(v.muted){ v.muted=false; }
     var k=e.keyCode, handled=true;
     if(k>=48&&k<=57){ digit(String(k-48)); }
     else if(listOpen){
