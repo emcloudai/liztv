@@ -1,6 +1,10 @@
 {
   "countries": [
-    "MV"
+    "MV",
+    "IN",
+    "PK",
+    "GB",
+    "LK"
   ],
   "keepUnverified": [
     "MV"

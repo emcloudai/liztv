@@ -238,18 +238,29 @@ html,body{height:100%;background:#07090f;color:#eef1f7;font-family:system-ui,-ap
     }
   }
 
+  // Only draws the rows that fit on screen, so long lists stay fast on the TV.
+  var layoutY=[], totalH=0;
+  function computeLayout(){
+    layoutY=[]; var y=0, last=null;
+    chans.forEach(function(c){ if(c.country!==last){ last=c.country; y+=GRP; } layoutY.push(y); y+=ROW; });
+    totalH=y;
+  }
   function renderList(){
-    var html='', y=0, lastCountry=null;
-    chans.forEach(function(c,i){
-      if(c.country!==lastCountry){ lastCountry=c.country; html+='<div class="grp">'+esc(c.countryName||c.country)+'</div>'; y+=GRP; }
-      c._y=y;
-      html+='<div class="it'+(i===sel?' sel':'')+(i===cur?' cur':'')+'"><div class="n">'+(i+1)+'</div>'+(c.logo?'<img src="'+esc(c.logo)+'" alt="">':'<img alt="">')+'<div class="t">'+esc(c.name)+'</div><div class="d'+(c.live?'':' off')+'"></div></div>';
-      y+=ROW;
-    });
-    inner.innerHTML=html;
-    var h=document.getElementById('items').clientHeight, s=chans[sel];
-    var top=s? Math.min(0, -(s._y - h/2 + ROW/2)) : 0;
-    inner.style.top=Math.max(top, Math.min(0, h-y))+'px';
+    if(!listOpen) return;
+    if(layoutY.length!==chans.length) computeLayout();
+    var h=document.getElementById('items').clientHeight||800;
+    var sy=layoutY[sel]||0;
+    var top=Math.max(0, Math.min(sy-h/2+ROW/2, totalH-h));
+    var first=0; while(first<chans.length-1 && layoutY[first]+ROW<top) first++;
+    while(first>0 && chans[first-1].country===chans[first].country && layoutY[first]-top>0) first--;
+    var html='', i=first;
+    if(i>0 && chans[i-1].country===chans[i].country){ html+='<div style="position:absolute;left:0;right:0;top:'+(layoutY[i]-GRP-top)+'px" class="grp">'+esc(chans[i].countryName||chans[i].country)+'</div>'; }
+    for(; i<chans.length && layoutY[i]<top+h+ROW; i++){
+      var c=chans[i];
+      if(i===0||chans[i-1].country!==c.country){ html+='<div style="position:absolute;left:0;right:0;top:'+(layoutY[i]-GRP-top)+'px" class="grp">'+esc(c.countryName||c.country)+'</div>'; }
+      html+='<div style="position:absolute;left:0;right:0;top:'+(layoutY[i]-top)+'px" class="it'+(i===sel?' sel':'')+(i===cur?' cur':'')+'"><div class="n">'+(i+1)+'</div>'+(c.logo?'<img src="'+esc(c.logo)+'" alt="">':'<img alt="">')+'<div class="t">'+esc(c.name)+'</div><div class="d'+(c.live?'':' off')+'"></div></div>';
+    }
+    inner.innerHTML=html; inner.style.top='0px';
   }
   function esc(s){ return String(s).replace(/[&<>"]/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch];}); }
 
@@ -274,6 +285,8 @@ html,body{height:100%;background:#07090f;color:#eef1f7;font-family:system-ui,-ap
     if(k>=48&&k<=57){ digit(String(k-48)); }
     else if(listOpen){
       if(k===38){ sel=Math.max(0,sel-1); renderList(); }
+      else if(k===33||k===427){ sel=Math.max(0,sel-10); renderList(); }
+      else if(k===34||k===428){ sel=Math.min(chans.length-1,sel+10); renderList(); }
       else if(k===40){ sel=Math.min(chans.length-1,sel+1); renderList(); }
       else if(k===37){ jumpCountry(-1); }
       else if(k===39){ jumpCountry(1); }
@@ -298,7 +311,7 @@ html,body{height:100%;background:#07090f;color:#eef1f7;font-family:system-ui,-ap
       if(!d.channels||!d.channels.length){ if(first) show('Could not load channels', 'Retrying in 20 seconds...'); setTimeout(function(){load(first);},20000); return; }
       var names={}; (d.countries||[]).forEach(function(c){names[c.code]=c.name;});
       var keepName=chans[cur]&&chans[cur].name;
-      chans=d.channels.map(function(c){ c.countryName=names[c.country]||c.country; return c; });
+      chans=d.channels.map(function(c){ c.countryName=names[c.country]||c.country; return c; }); layoutY=[];
       if(d.updated) document.getElementById('upd').textContent='Updated '+new Date(d.updated).toLocaleString();
       if(first){
         var last=parseInt(store('liztv_last')||'0',10); play(isNaN(last)?0:last);
