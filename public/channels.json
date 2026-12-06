@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06T06:39:23.585Z",
+ "updated": "2026-12-06T07:50:40.593Z",
  "countries": [
   {
    "code": "MV",
@@ -10,7 +10,7 @@
  "live": 5,
  "channels": [
   {
-   "name": "Channel 13 (Maldives)",
+   "name": "Channel 13",
    "country": "MV",
    "group": "General",
    "logo": "https://i.imgur.com/lR5jUSU.jpeg",
@@ -20,7 +20,7 @@
      "url": "https://sunplay-cdn.bitratelabs.com/live/local-channel-fhd/ch13-28754fda0a7f338e8fccfe7206ab9be8_1080p/index.m3u8",
      "ok": true,
      "fails": 0,
-     "lastOk": "2026-12-06T06:39:23.585Z"
+     "lastOk": "2026-12-06T07:50:40.593Z"
     }
    ]
   },
@@ -35,12 +35,12 @@
      "url": "https://sendlive.online/hls/mmtv.m3u8",
      "ok": true,
      "fails": 0,
-     "lastOk": "2026-12-06T06:39:23.585Z"
+     "lastOk": "2026-12-06T07:50:40.593Z"
     }
    ]
   },
   {
-   "name": "NTV (Maldives)",
+   "name": "NTV",
    "country": "MV",
    "group": "General",
    "logo": "https://i.imgur.com/jnXpcwV.png",
@@ -50,7 +50,7 @@
      "url": "https://sunplay-cdn.bitratelabs.com/live/local-channel/ntv-e3d4300b49c8c901e9339174215d7580/index.m3u8",
      "ok": true,
      "fails": 0,
-     "lastOk": "2026-12-06T06:39:23.585Z"
+     "lastOk": "2026-12-06T07:50:40.593Z"
     }
    ]
   },
@@ -65,12 +65,12 @@
      "url": "https://raajjetv.yarr-myn.workers.dev/RaajjeTv.m3u8",
      "ok": true,
      "fails": 0,
-     "lastOk": "2026-12-06T06:39:23.585Z"
+     "lastOk": "2026-12-06T07:50:40.593Z"
     }
    ]
   },
   {
-   "name": "VTV (Maldives)",
+   "name": "VTV",
    "country": "MV",
    "group": "News",
    "logo": "https://i.imgur.com/6bY9Umo.png",
@@ -80,7 +80,7 @@
      "url": "https://sunplay-cdn.bitratelabs.com/live/local-channel/vtv-7a0f24809c234ea78d972b1f336ac1b9/index.m3u8",
      "ok": true,
      "fails": 0,
-     "lastOk": "2026-12-06T06:39:23.585Z"
+     "lastOk": "2026-12-06T07:50:40.593Z"
     }
    ]
   },
@@ -94,7 +94,7 @@
     {
      "url": "https://lana.psm.mv/live/mtv.m3u8",
      "ok": false,
-     "fails": 2,
+     "fails": 3,
      "lastOk": null
     }
    ]
@@ -109,7 +109,7 @@
     {
      "url": "https://customer-ujex1meek7koqd9x.cloudflarestream.com/6a46f90ca384c7419efdbef3ff1892a9/manifest/video.m3u8",
      "ok": false,
-     "fails": 2,
+     "fails": 3,
      "lastOk": null
     }
    ]
@@ -124,7 +124,7 @@
     {
      "url": "https://customer-ujex1meek7koqd9x.cloudflarestream.com/21262545317dadfa20dab4f9bd37c7c2/manifest/video.m3u8",
      "ok": false,
-     "fails": 2,
+     "fails": 3,
      "lastOk": null
     }
    ]
@@ -139,7 +139,7 @@
     {
      "url": "https://customer-ujex1meek7koqd9x.cloudflarestream.com/9e93379c0d46ee588b99263d95bd9c42/manifest/video.m3u8",
      "ok": false,
-     "fails": 2,
+     "fails": 3,
      "lastOk": null
     }
    ]
@@ -154,7 +154,7 @@
     {
      "url": "https://customer-ujex1meek7koqd9x.cloudflarestream.com/4f0b316cdb0fbb7f8ca93860ed11d38b/manifest/video.m3u8",
      "ok": false,
-     "fails": 2,
+     "fails": 3,
      "lastOk": null
     }
    ]
