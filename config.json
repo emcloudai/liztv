@@ -99,5 +99,9 @@
       "country": "MV",
       "url": "https://sunplay-cdn.bitratelabs.com/live/local-channel-fhd/ch13-28754fda0a7f338e8fccfe7206ab9be8.m3u8"
     }
-  ]
+  ],
+  "allChannels": [
+    "MV"
+  ],
+  "newsKeywords": "\\bnews\\b|\\bCNN\\b|BBC World|Al Jazeera|Bloomberg|CNBC|Euronews|France 24|DW\\b|NHK World|Aaj Tak|\\bNDTV\\b|Republic|Times Now|India Today|\\bABP\\b|Zee News|News18|Geo News|ARY News|Dunya|Samaa|Express News|\\b92 News|Hum News|PTV News|Ada Derana|Hiru News|Newsfirst|Sky News|GB News|Newsmax|C-SPAN|\\bWION\\b|TRT World|CGTN|Arirang|\\bi24\\b"
 }

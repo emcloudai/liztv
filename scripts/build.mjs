@@ -168,13 +168,24 @@ for (const e of entries) {
   if (!keyOf(name)) continue;
   let ch = channels.get(key);
   if (!ch) {
-    ch = { name, country, logo: e.attrs['tvg-logo'] || '', group: '', urls: new Set() };
+    ch = { name, country, logo: e.attrs['tvg-logo'] || '', group: '', groups: new Set(), urls: new Set() };
     channels.set(key, ch);
   }
   if (!ch.logo && e.attrs['tvg-logo']) ch.logo = e.attrs['tvg-logo'];
   const g = e.attrs['group-title'] || '';
+  if (g) ch.groups.add(g.toLowerCase());
   if (!ch.group && g && !g.toLowerCase().includes(countryNames[country])) ch.group = g.split(';')[0];
   ch.urls.add(e.url.trim());
+}
+
+// 2b. News only (except the countries listed in "allChannels")
+const allChannels = new Set((cfg.allChannels || countries).map((c) => c.toUpperCase()));
+const newsRe = new RegExp(cfg.newsKeywords || 'news', 'i');
+for (const [key, ch] of channels) {
+  if (allChannels.has(ch.country)) continue;
+  const isNews = [...ch.groups].some((g) => /\bnews\b/i.test(g)) || newsRe.test(ch.name);
+  if (!isNews) channels.delete(key);
+  else if (!/news/i.test(ch.group)) ch.group = 'News';
 }
 
 // 3. Test every stream
